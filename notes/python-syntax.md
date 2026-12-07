@@ -5,7 +5,7 @@
 - [enumerate](#enumerate) · [sort / sorted](#sort--sorted) · [split / map](#split--map) · [zip](#zip)
 - [음수 인덱스](#음수-인덱스--1) · [startswith](#startswith) · [dict.get](#dictget) · [deque](#deque)
 - [append / extend](#append--extend) · [2차원 리스트](#2차원-리스트) · [* 언패킹 / itertools.product](#-언패킹--itertoolsproduct)
-- [자릿수 다루기](#자릿수-다루기--10--10-str)
+- [자릿수 다루기](#자릿수-다루기--10--10-str) · [set (중복 제거)](#set-중복-제거) · [sys.stdin.readline](#sysstdinreadline)
 
 ---
 
@@ -57,9 +57,20 @@ sorted(pairs, key=lambda x: (x[0], x[1])) # 첫 번째 → 같으면 두 번째
 sorted(pairs, key=lambda x: (-x[0], x[1]))# 첫 번째 내림차순, 두 번째 오름차순
 ```
 
+**안정 정렬**: `key` 값이 같으면 **원래 순서 그대로** 유지
+
+```python
+members = [(21, 'Junkyu'), (21, 'Dohyun'), (20, 'Sunyoung')]
+sorted(members)                    # [(20,'Sunyoung'), (21,'Dohyun'), (21,'Junkyu')]  이름까지 비교
+sorted(members, key=lambda x: x[0])# [(20,'Sunyoung'), (21,'Junkyu'), (21,'Dohyun')]  나이만, 같으면 입력 순서
+```
+
+- "같으면 먼저 들어온 순서대로" → `key`에 그 값만 넣기 (나이순 정렬)
+- 튜플은 그냥 `sort()`해도 첫 번째 → 두 번째 순으로 비교 (좌표 정렬하기)
+
 - 주의: `answer = arr.sort()`라고 쓰면 `answer`는 `None`
 - 문자열 정렬은 사전순: `"119" < "1195524421" < "97674223"` (전화번호 목록 핵심)
-- 쓴 문제: K번째수, 완주하지 못한 선수, 전화번호 목록, 세 막대
+- 쓴 문제: K번째수, 완주하지 못한 선수, 전화번호 목록, 세 막대, 소트인사이드, 좌표 정렬하기, 좌표 정렬하기 2, 단어 정렬, 나이순 정렬
 
 ---
 
@@ -466,4 +477,54 @@ len(str(n))                 # 3   자릿수 개수
 
 - 코테에서는 문자열 방법이 짧고 실수가 적음
 - 리스트 변수 이름을 `list`로 지으면 내장 함수 `list()`를 덮어씀 → `digits`처럼 다른 이름
-- 쓴 문제: 분해합, 영화감독 숌
+- 쓴 문제: 분해합, 영화감독 숌, 소트인사이드
+
+---
+
+## set (중복 제거)
+
+**중복 없는 모음**. 넣으면 같은 값은 하나만 남고, `in` 확인이 리스트보다 훨씬 빠름
+
+```python
+words = ["no", "more", "no", "more", "it"]
+unique = set(words)            # {'no', 'more', 'it'}  순서는 보장 안 됨
+len(unique)                    # 3
+
+seen = set()
+seen.add("no")                 # 하나 넣기 (리스트의 append)
+"no" in seen                   # True
+```
+
+| | `list` | `set` |
+|---|---|---|
+| 중복 | 그대로 들어감 | 하나만 남음 |
+| `x in` / `count(x)` | O(N), 처음부터 끝까지 확인 | `in`이 O(1) |
+| 순서 | 넣은 순서 | 없음 → 필요하면 `sorted()` |
+| 넣기 | `append` | `add` |
+
+- "중복 제거 후 정렬" → `sorted(set(arr), key=...)`
+- 반복문 안에서 `list.count()`나 `in list`로 "이미 나왔는지" 확인하면 전체 O(N²)
+- 쓴 문제: 단어 정렬
+
+---
+
+## sys.stdin.readline
+
+**입력이 많을 때(대략 1만 줄 이상) 빠르게 받기**. 백준처럼 입력을 직접 읽는 문제에서 사용
+
+```python
+import sys
+input = sys.stdin.readline     # 맨 위에 한 번만 쓰면 아래 input()이 전부 빨라짐
+
+n = int(input())               # int()는 줄바꿈이 있어도 괜찮음
+word = input().strip()         # 문자열은 끝에 '\n'이 붙어 오므로 strip() 필수
+```
+
+| | `input()` | `sys.stdin.readline()` |
+|---|---|---|
+| 속도 | 느림 | 빠름 |
+| 줄 끝 `\n` | 없음 | **있음** |
+
+- 출력도 많으면 `print()`를 여러 번 하지 말고 `print('\n'.join(...))`로 한 번에
+- 좌표 정렬하기(10만 줄): `input()` 1984 ms / 나이순 정렬(10만 줄): `readline` 178 ms
+- 쓴 문제: 나이순 정렬
